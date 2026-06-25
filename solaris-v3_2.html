@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solaris - Creative Agency</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+:root{--gold:#ffcc44;--gold2:#cc9922;--gold3:#ffdd77;--bg:#080600;--surface:#ffcc4409;--border:#ffcc4424;--border2:#ffcc4450;--text1:#fff8dd;--text2:#dcc27a;--text3:#9d8250;--text4:#6f5831;}
+[data-theme="light"]{--bg:#fdf8ee;--surface:#ffcc4418;--border:#cc99223b;--border2:#cc992260;--text1:#1c1200;--text2:#4c3400;--text3:#765400;--text4:#9a7600;}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--gold) #120b00}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text1);overflow-x:hidden}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:#090600}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--gold),#44ccff);border:2px solid #090600;border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(var(--gold3),#9edbff)}
+#scrollProgress{position:fixed;top:0;left:0;height:3px;width:0;z-index:80;background:linear-gradient(90deg,var(--gold),#9edbff,#ff66aa);box-shadow:0 0 16px #ffcc4488;transform-origin:left center}
+#scrollHint{position:fixed;left:50%;bottom:22px;z-index:25;width:22px;height:36px;border:1px solid var(--border2);border-radius:999px;transform:translateX(-50%);opacity:.75;pointer-events:none;transition:.25s;background:#00000018;backdrop-filter:blur(8px)}
+#scrollHint span{position:absolute;left:50%;top:7px;width:4px;height:7px;border-radius:999px;background:var(--gold);transform:translateX(-50%);animation:scrollDot 1.4s ease-in-out infinite}
+#scrollHint.hide{opacity:0;transform:translate(-50%,10px)}
+@keyframes scrollDot{0%{opacity:0;transform:translate(-50%,0)}35%{opacity:1}100%{opacity:0;transform:translate(-50%,15px)}}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle at 18% 20%,#ffcc4418 0 12%,transparent 32%),radial-gradient(circle at 82% 12%,#44ccff14 0 10%,transparent 30%),linear-gradient(120deg,transparent 0 25%,#ffcc4408 42%,transparent 62%);filter:blur(1px);animation:aurora 18s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(115deg,transparent 0 44%,#ffeeaa10 49%,transparent 54%),linear-gradient(70deg,transparent 0 55%,#44ccff08 61%,transparent 68%);opacity:.55;animation:sweep 11s linear infinite}
+@keyframes aurora{from{transform:translate3d(-1.5%,0,0) scale(1)}to{transform:translate3d(1.5%,1%,0) scale(1.04)}}
+@keyframes sweep{from{background-position:-220px 0,180px 0}to{background-position:520px 0,-420px 0}}
+.fx-paused body::before,.fx-paused body::after{animation-play-state:paused;opacity:.25}
+canvas#sc{position:fixed;inset:0;z-index:0;pointer-events:none}
+#app{position:relative;z-index:2;min-height:100vh}
+#loader{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,#ffcc4420,transparent 26%),#060400;transition:opacity .55s ease,visibility .55s ease}
+#loader.done{opacity:0;visibility:hidden}
+.loader-orbit{position:relative;width:88px;height:88px;border:1px solid #ffcc4460;border-radius:50%;box-shadow:0 0 40px #ffcc4426;margin-bottom:18px;animation:loaderSpin 1.5s linear infinite}
+.loader-orbit::before{content:"";position:absolute;inset:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff4c8,#ffcc44 45%,#9d6100 80%);box-shadow:0 0 35px #ffcc44aa}
+.loader-orbit span{position:absolute;top:-4px;left:50%;width:9px;height:9px;border-radius:50%;background:#9edbff;box-shadow:0 0 18px #9edbff}
+.loader-title{font-size:18px;color:var(--gold);font-weight:900;letter-spacing:6px}
+.loader-sub{font-size:11px;color:var(--text3);letter-spacing:2px;margin-top:10px;text-transform:uppercase}
+@keyframes loaderSpin{to{transform:rotate(360deg)}}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.navbar{position:fixed;top:12px;left:24px;right:24px;z-index:20;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 22px;border:1px solid var(--border);background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(18px);border-radius:14px;box-shadow:0 18px 50px #00000035}
+.logo{font-size:16px;color:var(--gold);letter-spacing:4px;font-weight:800}
+.nav-links{display:flex;align-items:center;gap:24px}
+.nav-links button,.mobile-menu button{border:0;background:none;color:var(--text3);font-size:11px;letter-spacing:2px;text-transform:uppercase}
+.nav-links button:hover,.nav-links button.on,.mobile-menu button:hover{color:var(--gold)}
+.nav-links button.on{border-bottom:1px solid #ffcc4470;padding-bottom:3px}
+.nav-right{display:flex;align-items:center;gap:10px}
+.icon-btn,.lang-toggle,.fx-toggle,.present-toggle{height:34px;min-width:36px;border:1px solid var(--border2);background:#ffcc4408;color:var(--gold2);display:flex;align-items:center;justify-content:center;padding:0 10px;font-size:11px;letter-spacing:1.5px;transition:.2s}
+.icon-btn:hover,.lang-toggle:hover,.fx-toggle:hover,.fx-toggle.on,.present-toggle:hover,.present-toggle.on{background:var(--gold);color:#100800;border-color:var(--gold)}
+.presentation-status{position:fixed;left:50%;top:84px;z-index:35;transform:translateX(-50%) translateY(-10px);display:flex;align-items:center;gap:10px;border:1px solid var(--border2);border-radius:999px;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px);color:var(--gold);font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:8px 14px;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 14px 40px #00000035}
+.presentation-status.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.presentation-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold);animation:pulse 1.2s infinite}
+.nav-cta,.btn-primary{border:0;background:var(--gold);color:#100800;font-weight:800;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:11px 22px;transition:.2s}
+.nav-cta:hover,.btn-primary:hover{background:var(--gold3);transform:translateY(-2px)}
+.btn-ghost,.mini-btn{border:1px solid var(--border2);background:transparent;color:var(--gold2);font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:10px 18px;transition:.2s}
+.btn-ghost:hover,.mini-btn:hover{border-color:var(--gold);color:var(--gold)}
+.hamburger{display:none;border:0;background:none;flex-direction:column;gap:5px;padding:5px}
+.hamburger span{width:22px;height:1.5px;background:var(--gold);transition:.25s}
+.hamburger.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+.mobile-menu{display:none;position:fixed;top:78px;left:24px;right:24px;z-index:19;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--border);border-radius:12px;padding:18px 24px;flex-direction:column;gap:14px;backdrop-filter:blur(16px)}
+.mobile-menu.open{display:flex}
+.pages{padding-top:82px}
+.page-dots{position:fixed;right:24px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:10px}
+.page-dots button{width:9px;height:9px;border-radius:50%;border:1px solid var(--border2);background:#ffcc4414;padding:0;font-size:0;transition:.2s}
+.page-dots button.on{height:24px;border-radius:999px;background:var(--gold);box-shadow:0 0 18px #ffcc4488}
+@media(max-width:850px){.page-dots{right:12px}.page-dots button{width:7px;height:7px}.page-dots button.on{height:18px}}
+.pg{display:none;min-height:calc(100vh - 58px);opacity:0;transform:translateY(18px) scale(.995);transition:opacity .45s ease,transform .45s ease}
+.pg.on{display:flex;flex-direction:column}
+.pg.visible{opacity:1;transform:translateY(0) scale(1)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .55s ease,transform .55s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.scroll-lift{transform:translateY(var(--lift,0));transition:transform .08s linear}
+.home-body{position:relative;flex:1;display:flex;align-items:center;gap:42px;padding:44px 40px 20px;min-height:calc(100vh - 140px);overflow:hidden}
+.home-left{flex:1;position:relative;z-index:3}
+.planet-hero{position:absolute;right:2vw;top:50%;width:min(38vw,390px);aspect-ratio:1;border-radius:50%;transform:translateY(-52%);z-index:0;background:radial-gradient(circle at 32% 28%,#fff2b8 0 7%,#ffcc44 18%,#b46a12 48%,#271004 74%);box-shadow:0 0 70px #ffcc4450,0 0 150px #44ccff1a;opacity:.46;animation:planetFloat 7s ease-in-out infinite;pointer-events:none}
+.planet-hero::before,.planet-hero::after{content:"";position:absolute;inset:-16%;border:1px solid #ffcc4450;border-radius:50%;transform:rotate(-18deg) scaleY(.34)}
+.planet-hero::after{inset:-28%;border-color:#9edbff30;transform:rotate(-18deg) scaleY(.22)}
+.planet-shade{position:absolute;inset:0;border-radius:50%;background:linear-gradient(130deg,transparent 0 45%,#00000065 68%);overflow:hidden}
+.planet-shade::before{content:"";position:absolute;left:-20%;right:-20%;top:28%;height:10px;background:#ffffff18;box-shadow:0 38px 0 #00000012,0 72px 0 #ffffff10;transform:rotate(-12deg)}
+@keyframes planetFloat{50%{transform:translateY(-55%) scale(1.025)}}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);background:#ffcc4410;color:var(--gold2);font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:6px 14px;margin-bottom:18px}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px var(--gold);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
+.home-title{font-size:clamp(34px,5vw,62px);line-height:1.08;font-weight:900;min-height:140px;margin-bottom:18px;background:linear-gradient(90deg,var(--text1),var(--gold),#9edbff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.typewriter{border-right:2px solid var(--gold);animation:caret .7s steps(1) infinite}
+@keyframes caret{50%{border-color:transparent}}
+.home-desc{font-size:14px;color:var(--text3);line-height:1.85;max-width:470px;margin-bottom:28px}
+.home-btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:32px}
+.client-label{font-size:10px;color:var(--text4);letter-spacing:1px;margin-bottom:10px}
+.client-logos{display:flex;gap:16px;flex-wrap:wrap}
+.cl{font-size:11px;color:var(--text3);letter-spacing:2px;font-weight:800}
+.home-right{position:relative;z-index:3;width:310px;display:grid;grid-template-columns:1fr 1fr;gap:12px;flex-shrink:0}
+.work-thumb,.wcard,.testi-card,.price-card,.team-card,.about-awards,.builder,.saved-briefs{background:linear-gradient(145deg,#ffffff0d,#ffcc4408);border:1px solid var(--border);border-radius:12px;backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 #ffffff12}
+.work-thumb{padding:14px 12px;transition:.25s}
+.work-thumb:hover,.wcard:hover,.testi-card:hover,.price-card:hover,.team-card:hover{border-color:var(--border2);transform:translateY(-4px);box-shadow:0 18px 42px #ffcc4412}
+.work-thumb-img,.wcard-img{display:flex;align-items:center;justify-content:center;border-radius:6px;margin-bottom:9px}
+.work-thumb-img{height:62px;font-size:26px}
+.work-cat,.wcard-cat,.price-tier,.section-tag,.award-title,.saved-title{font-size:10px;color:var(--gold2);letter-spacing:2px;text-transform:uppercase}
+.work-name,.wcard-title,.builder-title,.team-name{font-size:14px;color:var(--text2);font-weight:800}
+.home-stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border)}
+.hstat{text-align:center;padding:17px 10px;border-right:1px solid var(--border)}
+.hstat:last-child{border-right:0}
+.hstat-num{font-size:22px;color:var(--gold);font-weight:900}
+.hstat-lbl{font-size:10px;color:var(--text4);letter-spacing:1.5px;text-transform:uppercase;margin-top:4px}
+.work-body,.pricing-body{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;padding:42px 40px}
+.section-title{font-size:32px;color:var(--text1);font-weight:900;text-align:center;margin:10px 0}
+.section-desc{font-size:13px;color:var(--text3);line-height:1.7;text-align:center;max-width:520px;margin-bottom:22px}
+.filter-tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:22px}
+.ftab{border:1px solid var(--border);background:transparent;color:var(--text3);padding:8px 16px;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+.ftab.on,.ftab:hover{background:#ffcc4411;color:var(--gold);border-color:var(--border2)}
+.work-grid{position:relative;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;max-width:920px}
+.wcard{overflow:hidden;transition:.25s}
+.wcard.hide{display:none}
+.wcard-img{height:90px;font-size:32px;border-radius:0}
+.wcard-body{padding:14px}
+.wcard-desc,.testi-text,.about-desc,.aval-text,.builder-copy,.summary-box,.saved-item{font-size:12px;color:var(--text4);line-height:1.65}
+.testimonials{padding:48px 40px;border-top:1px solid var(--border)}
+.testi-grid,.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:920px;width:100%;margin:24px auto 0}
+.testi-card,.price-card{padding:20px}
+.testi-stars{color:var(--gold);letter-spacing:2px;margin-bottom:10px}
+.testi-author{display:flex;gap:10px;align-items:center;margin-top:14px}
+.testi-avatar,.team-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+.price-card.featured{border:1.5px solid var(--border2);background:#ffcc4410}
+.price-amount{font-size:34px;color:var(--text1);font-weight:900;margin:8px 0 2px}
+.price-period{font-size:11px;color:var(--text4);margin-bottom:14px}
+.price-features{display:flex;flex-direction:column;gap:9px;margin:16px 0 20px}
+.price-feat{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text3)}
+.price-feat i{color:var(--gold)}
+.price-btn{width:100%}
+.popular-badge{display:inline-block;background:var(--gold);color:#100800;font-size:9px;letter-spacing:1px;font-weight:900;padding:4px 12px;margin-bottom:8px}
+.builder{max-width:920px;width:100%;margin-top:18px;padding:18px;display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+.builder-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.check-pill{display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:#00000012;color:var(--text3);font-size:12px;padding:10px;border-radius:6px}
+.check-pill input{accent-color:var(--gold)}
+.builder-controls,.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:10px;color:var(--text3);letter-spacing:2px;text-transform:uppercase}
+.field input,.field textarea,.field select{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text2);padding:10px 12px;outline:none;resize:none}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--border2)}
+.field.error input,.field.error textarea{border-color:#ff6655;background:#ff665512}
+.field-error{min-height:14px;font-size:10px;color:#ff8877}
+.builder-output{border:1px solid var(--border2);border-radius:8px;padding:16px;background:#00000012}
+.estimate-line{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--text3);margin-bottom:10px}
+.estimate-line strong{font-size:18px;color:var(--gold)}
+.summary-box{white-space:pre-line;border-top:1px solid var(--border);padding-top:10px;min-height:88px}
+.builder-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mini-btn.solid{background:var(--gold);color:#100800;border-color:var(--gold);font-weight:900}
+.about-body,.contact-body,.school-body{flex:1;display:flex;align-items:center;gap:44px;padding:44px 40px}
+.about-left,.contact-left,.school-left{flex:1}
+.about-title,.contact-title{font-size:32px;line-height:1.25;font-weight:900;margin:10px 0 14px}
+.about-values{display:flex;flex-direction:column;gap:15px;margin-top:22px}
+.aval{display:flex;align-items:flex-start;gap:12px}
+.aval-icon{font-size:20px;color:var(--gold);margin-top:1px}
+.aval-title{font-size:14px;color:var(--text2);font-weight:800;margin-bottom:4px}
+.about-right{width:280px;display:flex;flex-direction:column;gap:11px;flex-shrink:0}
+.school-right{width:340px;display:flex;flex-direction:column;gap:12px;flex-shrink:0}
+.school-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:22px}
+.school-card,.qr-card{background:linear-gradient(145deg,#ffffff0d,#ffcc4408);border:1px solid var(--border);border-radius:12px;padding:16px;backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 #ffffff12}
+.school-label{font-size:10px;color:var(--gold2);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+.school-value{font-size:14px;color:var(--text2);font-weight:800;line-height:1.5}
+.tool-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tool-pill{border:1px solid var(--border2);color:var(--gold2);background:#ffcc4408;border-radius:999px;padding:7px 10px;font-size:11px;letter-spacing:1px}
+.qr-box{width:180px;min-height:198px;margin:8px auto 14px;padding:10px;background:#fff;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.qr-box img{width:160px;height:160px;display:block}.qr-url{font-size:9px;color:#111;word-break:break-all;text-align:center}.qr-note{font-size:12px;color:var(--text4);line-height:1.6;text-align:center}
+.team-card{display:flex;align-items:center;gap:12px;padding:13px}
+.team-role{font-size:10px;color:var(--text3);letter-spacing:1px}
+.about-awards{padding:14px}
+.award-item{display:flex;gap:8px;color:var(--text2);font-size:12px;margin-top:8px}
+.contact-info{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.cinfo{display:flex;align-items:center;gap:10px;color:var(--text3);font-size:13px}
+.cinfo i{color:var(--gold)}
+.contact-right{flex:1;display:flex;flex-direction:column;gap:12px}
+.form-note{display:none;border:1px solid #44ff9944;background:#44ff9912;color:#a8ffc8;padding:10px 12px;font-size:12px;line-height:1.5}
+.form-note.show{display:block}
+.form-note.error{border-color:#ff665544;background:#ff665512;color:#ff9988}
+.saved-briefs{display:none;padding:12px}
+.saved-briefs.show{display:block}
+.saved-item{border-top:1px solid var(--border);margin-top:8px;padding-top:8px}
+#btt{position:fixed;right:28px;bottom:28px;z-index:30;width:40px;height:40px;border:0;background:var(--gold);color:#100800;opacity:0;transform:translateY(10px);transition:.25s}
+#btt.show{opacity:1;transform:translateY(0)}
+.modal-overlay{position:fixed;inset:0;z-index:40;background:#000c;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:.25s;backdrop-filter:blur(8px);padding:18px}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal{position:relative;width:min(560px,100%);background:var(--bg);border:1px solid var(--border2);border-radius:10px;overflow:hidden;box-shadow:0 20px 80px #000}
+.modal-close{position:absolute;top:12px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:#ffffff16;color:var(--text2);z-index:2}
+.modal-img{height:170px;display:flex;align-items:center;justify-content:center}
+.modal-body{padding:22px}
+.modal-cat{font-size:10px;color:var(--gold2);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.modal-title{font-size:26px;color:var(--text1);font-weight:900;margin-bottom:10px}
+.modal-desc{font-size:13px;color:var(--text3);line-height:1.7;margin-bottom:14px}
+.modal-tags,.modal-meta,.modal-btns{display:flex;gap:8px;flex-wrap:wrap}
+.modal-tag,.modal-meta-item{border:1px solid var(--border);background:var(--surface);padding:7px 10px;font-size:11px;color:var(--text3)}
+.modal-meta{margin:14px 0}
+.modal-meta-val{color:var(--gold);font-weight:900}
+.modal-meta-lbl{font-size:9px;color:var(--text4);letter-spacing:1px;text-transform:uppercase}
+button:focus-visible,.wcard:focus-visible,.work-thumb:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+.site-footer{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:18px;margin:28px 24px 24px;padding:18px 22px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(145deg,#ffffff0a,#ffcc4408);backdrop-filter:blur(14px)}
+.footer-brand{color:var(--gold);font-size:14px;font-weight:900;letter-spacing:4px}
+.footer-copy,.footer-meta{font-size:12px;color:var(--text4);line-height:1.6}
+.footer-meta{display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:850px){.navbar{top:10px;left:12px;right:12px;padding:0 14px}.nav-links,.nav-cta{display:none}.hamburger{display:flex}.mobile-menu{left:12px;right:12px}.home-body,.about-body,.contact-body,.school-body{flex-direction:column;align-items:stretch;padding:28px 20px}.planet-hero{right:-120px;top:130px;width:260px;opacity:.22}.home-right,.about-right,.school-right{width:100%}.work-grid,.testi-grid,.price-grid,.builder,.builder-options,.builder-controls,.field-row{grid-template-columns:1fr}.home-stats{grid-template-columns:repeat(2,1fr)}.hstat:nth-child(2){border-right:0}.site-footer{flex-direction:column;align-items:flex-start;margin:20px 12px}.footer-meta{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<div id="loader">
+  <div class="loader-orbit"><span></span></div>
+  <div class="loader-title">SOLARIS</div>
+  <div class="loader-sub" data-i18n="loader.sub">宇宙スタイルのクリエイティブサイト</div>
+</div>
+<div id="scrollProgress"></div>
+<div class="presentation-status" id="presentationStatus"><span class="presentation-dot"></span><span id="presentationText">Presentation 1 / 5</span></div>
+<div id="scrollHint"><span></span></div>
+<canvas id="sc"></canvas>
+<div id="app">
+  <nav class="navbar">
+    <div class="logo">SOLARIS</div>
+    <div class="nav-links">
+      <button onclick="go('home')" id="n-home" class="on" type="button" data-i18n="nav.home">ホーム</button>
+      <button onclick="go('work')" id="n-work" type="button" data-i18n="nav.work">制作実績</button>
+      <button onclick="go('pricing')" id="n-pricing" type="button" data-i18n="nav.pricing">料金</button>
+      <button onclick="go('about')" id="n-about" type="button" data-i18n="nav.about">私たちについて</button>
+      <button onclick="go('contact')" id="n-contact" type="button" data-i18n="nav.contact">お問い合わせ</button>
+      <button onclick="go('school')" id="n-school" type="button" data-i18n="nav.school">学校用</button>
+    </div>
+    <div class="nav-right">
+      <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" type="button" aria-label="Theme"><i class="ti ti-sun"></i></button>
+      <button class="lang-toggle" onclick="toggleLang()" id="langBtn" type="button">EN</button>
+      <button class="fx-toggle on" onclick="toggleFx()" id="fxBtn" type="button" aria-pressed="true">FX</button>
+      <button class="present-toggle" onclick="togglePresentation()" id="presentBtn" type="button" aria-pressed="false">PLAY</button>
+      <button class="nav-cta" onclick="go('contact')" data-i18n="nav.cta">相談を始める</button>
+      <button class="hamburger" onclick="toggleMenu()" id="ham" aria-label="Menu" aria-expanded="false" type="button"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+  <div class="mobile-menu" id="mobileMenu">
+    <button onclick="go('home')" type="button" data-i18n="nav.home">ホーム</button>
+    <button onclick="go('work')" type="button" data-i18n="nav.work">制作実績</button>
+    <button onclick="go('pricing')" type="button" data-i18n="nav.pricing">料金</button>
+    <button onclick="go('about')" type="button" data-i18n="nav.about">私たちについて</button>
+    <button onclick="go('contact')" type="button" data-i18n="nav.contact">お問い合わせ</button>
+    <button onclick="go('school')" type="button" data-i18n="nav.school">学校用</button>
+  </div>
+  <div class="page-dots" id="pageDots" aria-label="Page navigation"></div>
+  <div class="pages">
+    <section class="pg on" id="p-home">
+      <div class="home-body">
+        <div class="planet-hero" aria-hidden="true"><div class="planet-shade"></div></div>
+        <div class="home-left reveal">
+          <div class="badge"><span class="badge-dot"></span><span data-i18n="home.badge">受賞歴のあるスタジオ</span></div>
+          <div class="home-title" id="typewriter-title"></div>
+          <div class="home-desc" data-i18n="home.desc">大胆なブランド、デジタル体験、宇宙を感じるアイデンティティを制作します。</div>
+          <div class="home-btns">
+            <button class="btn-primary" onclick="go('work')" data-i18n="home.workBtn">制作実績を見る</button>
+            <button class="btn-ghost" onclick="go('contact')" data-i18n="home.contactBtn">相談を始める</button>
+          </div>
+          <div class="client-label" data-i18n="home.trusted">信頼されています</div>
+          <div class="client-logos"><span class="cl">NEBULA</span><span class="cl">ASTRO</span><span class="cl">LUNAX</span><span class="cl">VORTEX</span></div>
+        </div>
+        <div class="home-right reveal" id="homeThumbs"></div>
+      </div>
+      <div class="home-stats">
+        <div class="hstat"><div class="hstat-num">120+</div><div class="hstat-lbl" data-i18n="stats.projects">プロジェクト</div></div>
+        <div class="hstat"><div class="hstat-num">8 yrs</div><div class="hstat-lbl" data-i18n="stats.exp">経験</div></div>
+        <div class="hstat"><div class="hstat-num">40+</div><div class="hstat-lbl" data-i18n="stats.awards">受賞歴</div></div>
+        <div class="hstat"><div class="hstat-num">98%</div><div class="hstat-lbl" data-i18n="stats.sat">満足度</div></div>
+      </div>
+    </section>
+    <section class="pg" id="p-work">
+      <div class="work-body">
+        <div class="section-tag reveal" data-i18n="work.tag">制作実績</div>
+        <div class="section-title reveal" data-i18n="work.title">私たちのプロジェクト</div>
+        <div class="section-desc reveal" data-i18n="work.desc">ブランド、Webサイト、UI/UX、モーション制作の代表的な実績です。</div>
+        <div class="filter-tabs reveal">
+          <button class="ftab on" onclick="filterWork(this,'all')" data-i18n="filter.all">すべて</button>
+          <button class="ftab" onclick="filterWork(this,'branding')" data-i18n="filter.branding">ブランディング</button>
+          <button class="ftab" onclick="filterWork(this,'web')">Web</button>
+          <button class="ftab" onclick="filterWork(this,'motion')" data-i18n="filter.motion">モーション</button>
+          <button class="ftab" onclick="filterWork(this,'uiux')">UI/UX</button>
+        </div>
+        <div class="work-grid" id="workGrid"></div>
+      </div>
+      <div class="testimonials">
+        <div class="section-tag" style="text-align:center" data-i18n="test.tag">お客様の声</div>
+        <div class="section-title" style="text-align:center" data-i18n="test.title">クライアントの感想</div>
+        <div class="testi-grid">
+          <div class="testi-card reveal"><div class="testi-stars">★★★★★</div><div class="testi-text" data-i18n="test.one">Solarisは私たちのブランドを大きく変えてくれました。細部へのこだわりは期待以上でした。</div><div class="testi-author"><div class="testi-avatar" style="background:#ffcc4420;color:#cc9922">AK</div><div><div class="team-name">Alex Kim</div><div class="team-role">CEO / Nebula Co.</div></div></div></div>
+          <div class="testi-card reveal"><div class="testi-stars">★★★★★</div><div class="testi-text" data-i18n="test.two">チームは期限通りに納品し、要望以上の成果を出してくれました。</div><div class="testi-author"><div class="testi-avatar" style="background:#44aaff20;color:#44aaff">JR</div><div><div class="team-name">Jamie Ross</div><div class="team-role" data-i18n="test.role2">創業者 / StarPort</div></div></div></div>
+          <div class="testi-card reveal"><div class="testi-stars">★★★★★</div><div class="testi-text" data-i18n="test.three">Solarisとの制作はスムーズでした。ビジョンをすぐに理解し、美しく形にしてくれました。</div><div class="testi-author"><div class="testi-avatar" style="background:#aa44ff20;color:#aa66ff">SL</div><div><div class="team-name">Sara Lee</div><div class="team-role" data-i18n="test.role3">クリエイティブディレクター / LunaApp</div></div></div></div>
+        </div>
+      </div>
+    </section>
+    <section class="pg" id="p-pricing">
+      <div class="pricing-body">
+        <div class="section-tag reveal" data-i18n="pricing.tag">わかりやすい料金</div>
+        <div class="section-title reveal" data-i18n="pricing.title">プランを選ぶ</div>
+        <div class="section-desc reveal" data-i18n="pricing.desc">追加料金なし。目的に合ったパッケージを選ぶか、カスタム見積もりをご相談ください。</div>
+        <div class="price-grid" id="priceGrid"></div>
+        <div class="builder reveal" id="projectBuilder">
+          <div>
+            <div class="builder-title" data-i18n="builder.title">プロジェクト見積もり</div>
+            <div class="builder-copy" data-i18n="builder.copy">必要な内容を選ぶと、予算・期間・相談文を自動で作成します。</div>
+            <div class="builder-options" id="builderOptions"></div>
+            <div class="builder-controls">
+              <div class="field"><label for="complexity" data-i18n="builder.complexity">難易度</label><select id="complexity"><option value="1" data-i18n="builder.standard">標準</option><option value="1.25" data-i18n="builder.advanced">高度</option><option value="1.5" data-i18n="builder.premium">プレミアム</option></select></div>
+              <div class="field"><label for="speed" data-i18n="builder.timeline">期間</label><select id="speed"><option value="1" data-i18n="builder.normal">通常ペース</option><option value="1.2" data-i18n="builder.rush">急ぎの公開</option><option value="0.95" data-i18n="builder.flex">柔軟なスケジュール</option></select></div>
+            </div>
+          </div>
+          <div class="builder-output">
+            <div class="estimate-line"><span data-i18n="builder.budget">予算目安</span><strong id="estimateBudget">$0</strong></div>
+            <div class="estimate-line"><span data-i18n="builder.weeks">制作期間目安</span><strong id="estimateWeeks">0</strong></div>
+            <div class="summary-box" id="estimateSummary"></div>
+            <div class="builder-actions"><button class="mini-btn solid" type="button" onclick="sendEstimateToBrief()" data-i18n="builder.use">相談文に使う</button><button class="mini-btn" type="button" onclick="copyEstimate()" data-i18n="builder.copyBtn">概要をコピー</button><button class="mini-btn" type="button" onclick="resetEstimate()" data-i18n="builder.reset">リセット</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="pg" id="p-about">
+      <div class="about-body">
+        <div class="about-left reveal">
+          <div class="section-tag" data-i18n="about.tag">私たちについて</div>
+          <div class="about-title" data-i18n-html="about.title">品質にこだわる<br>クリエイティブスタジオ</div>
+          <div class="about-desc" data-i18n="about.desc">Solarisは、挑戦する企業と一緒に、長く愛されるブランドと体験を作ります。</div>
+          <div class="about-values">
+            <div class="aval"><i class="ti ti-eye aval-icon"></i><div><div class="aval-title" data-i18n="about.v1t">ビジョン重視</div><div class="aval-text" data-i18n="about.v1">すべてのプロジェクトは、長期的な目標を理解することから始まります。</div></div></div>
+            <div class="aval"><i class="ti ti-hammer aval-icon"></i><div><div class="aval-title" data-i18n="about.v2t">細部へのこだわり</div><div class="aval-text" data-i18n="about.v2">ピクセル単位まで丁寧に仕上げます。</div></div></div>
+            <div class="aval"><i class="ti ti-rocket aval-icon"></i><div><div class="aval-title" data-i18n="about.v3t">公開までサポート</div><div class="aval-text" data-i18n="about.v3">期限内に、公開できる状態まで仕上げます。</div></div></div>
+          </div>
+        </div>
+        <div class="about-right reveal"><div id="teamCards"></div><div class="about-awards"><div class="award-title" data-i18n="stats.awards">受賞歴</div><div class="award-item"><i class="ti ti-star"></i>Awwwards - Site of the Year</div><div class="award-item"><i class="ti ti-star"></i>CSS Design Awards 2024</div><div class="award-item"><i class="ti ti-star"></i>Webby Awards - Best Agency</div></div></div>
+      </div>
+    </section>
+    <section class="pg" id="p-contact">
+      <div class="contact-body">
+        <div class="contact-left reveal">
+          <div class="section-tag" data-i18n="contact.tag">お問い合わせ</div>
+          <div class="contact-title" data-i18n-html="contact.title">次のプロジェクトを<br>始めよう</div>
+          <div class="about-desc" data-i18n="contact.desc">プロジェクトについて教えてください。24時間以内に返信します。</div>
+          <div class="contact-info"><div class="cinfo"><i class="ti ti-mail"></i>hello@solaris.studio</div><div class="cinfo"><i class="ti ti-map-pin"></i><span data-i18n="contact.place">ロサンゼルス / CA</span></div><div class="cinfo"><i class="ti ti-clock"></i><span data-i18n="contact.time">月〜金 10:00〜19:00 PST</span></div><div><button class="btn-primary" onclick="go('pricing')" data-i18n="contact.price">料金を見る</button></div></div>
+        </div>
+        <form class="contact-right reveal" id="contactForm" novalidate>
+          <div class="field-row"><div class="field"><label for="firstName" data-i18n="form.first">名</label><input id="firstName" name="firstName" type="text" data-i18n-placeholder="form.firstPh" placeholder="お名前" required><div class="field-error"></div></div><div class="field"><label for="lastName" data-i18n="form.last">姓</label><input id="lastName" name="lastName" type="text" data-i18n-placeholder="form.lastPh" placeholder="姓"><div class="field-error"></div></div></div>
+          <div class="field"><label for="email" data-i18n="form.email">メール</label><input id="email" name="email" type="email" placeholder="you@example.com" required><div class="field-error"></div></div>
+          <div class="field"><label for="company" data-i18n="form.company">会社名</label><input id="company" name="company" type="text" data-i18n-placeholder="form.companyPh" placeholder="会社名"><div class="field-error"></div></div>
+          <div class="field"><label for="service" data-i18n="form.service">希望するサービス</label><select id="service" name="service"></select></div>
+          <div class="field"><label for="brief" data-i18n="form.brief">相談内容</label><textarea id="brief" name="brief" rows="3" data-i18n-placeholder="form.briefPh" placeholder="プロジェクトについて入力してください..." required></textarea><div class="field-error"></div></div>
+          <div class="form-note" id="formNote" aria-live="polite"></div>
+          <div class="saved-briefs" id="savedBriefs"><div class="saved-title" data-i18n="form.saved">保存した相談内容</div><div id="savedBriefList"></div></div>
+          <button class="btn-primary" type="submit" style="align-self:flex-start" data-i18n="form.save">相談内容を保存</button>
+        </form>
+      </div>
+    </section>
+    <section class="pg" id="p-school">
+      <div class="school-body">
+        <div class="school-left reveal">
+          <div class="section-tag" data-i18n="school.tag">学校プロジェクト</div>
+          <div class="about-title" data-i18n-html="school.title">制作情報と<br>プロジェクト説明</div>
+          <div class="about-desc" data-i18n="school.desc">このページは、授業で発表しやすいように、目的・使用技術・工夫した点をまとめています。</div>
+          <div class="school-grid">
+            <div class="school-card"><div class="school-label" data-i18n="school.student">Student</div><div class="school-value">Myat Mon Soe</div></div>
+            <div class="school-card"><div class="school-label" data-i18n="school.project">Project</div><div class="school-value">Solaris Website</div></div>
+            <div class="school-card"><div class="school-label" data-i18n="school.theme">Theme</div><div class="school-value" data-i18n="school.themeValue">Space / Creative Agency</div></div>
+            <div class="school-card"><div class="school-label" data-i18n="school.goal">Goal</div><div class="school-value" data-i18n="school.goalValue">Modern bilingual web design</div></div>
+          </div>
+          <div class="tool-list">
+            <span class="tool-pill">HTML</span><span class="tool-pill">CSS</span><span class="tool-pill">JavaScript</span><span class="tool-pill" data-i18n="school.tool1">Bilingual UI</span><span class="tool-pill" data-i18n="school.tool2">Animation</span>
+          </div>
+        </div>
+        <div class="school-right reveal">
+          <div class="qr-card">
+            <div class="school-label" data-i18n="school.qr">QR Code</div>
+            <div class="qr-box real-qr"><img src="https://quickchart.io/qr?size=180&margin=2&text=https%3A%2F%2Fgithub.com%2Fkd1412884%2F--2026" alt="QR code for GitHub repository"><div class="qr-url">https://github.com/kd1412884/--2026</div></div>
+            <div class="qr-note" data-i18n="school.qrNote">発表時は、この場所に実際のURL用QRコードを入れることができます。</div>
+          </div>
+          <div class="school-card">
+            <div class="school-label" data-i18n="school.points">Key Points</div>
+            <div class="about-desc" data-i18n="school.pointsText">スクロール式ページ、日英切替、星のアニメーション、見積もり機能、プレゼンモードを実装しました。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+<footer class="site-footer">
+  <div>
+    <div class="footer-brand">SOLARIS</div>
+    <div class="footer-copy" data-i18n="footer.copy">学校プロジェクト用の宇宙テーマWebデザイン</div>
+  </div>
+  <div class="footer-meta">
+    <span data-i18n="footer.tech">HTML / CSS / JavaScript</span>
+    <span>2026</span>
+  </div>
+</footer>
+</div>
+<button id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="ti ti-arrow-up"></i></button>
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)"><div class="modal"><button class="modal-close" onclick="closeModalBtn()"><i class="ti ti-x"></i></button><div class="modal-img" id="modalImg"></div><div class="modal-body"><div class="modal-cat" id="modalCat"></div><div class="modal-title" id="modalTitle"></div><div class="modal-desc" id="modalDesc"></div><div class="modal-tags" id="modalTags"></div><div class="modal-meta" id="modalMeta"></div><div class="modal-btns"><button class="btn-primary" onclick="useProjectAsReference()" data-i18n="modal.use">参考に使う</button><button class="btn-ghost" onclick="copyModalSummary()" data-i18n="modal.copy">概要をコピー</button></div></div></div></div>
+<script>
+const i18n={
+ja:{
+"loader.sub":"宇宙スタイルのクリエイティブサイト","nav.home":"ホーム","nav.work":"制作実績","nav.pricing":"料金","nav.about":"私たちについて","nav.contact":"お問い合わせ","nav.school":"学校用","nav.cta":"相談を始める",
+"home.badge":"受賞歴のあるスタジオ","home.desc":"大胆なブランド、デジタル体験、宇宙を感じるアイデンティティを制作します。","home.workBtn":"制作実績を見る","home.contactBtn":"相談を始める","home.trusted":"信頼されています",
+"stats.projects":"プロジェクト","stats.exp":"経験","stats.awards":"受賞歴","stats.sat":"満足度",
+"work.tag":"制作実績","work.title":"私たちのプロジェクト","work.desc":"ブランド、Webサイト、UI/UX、モーション制作の代表的な実績です。","filter.all":"すべて","filter.branding":"ブランディング","filter.motion":"モーション",
+"test.tag":"お客様の声","test.title":"クライアントの感想","test.one":"Solarisは私たちのブランドを大きく変えてくれました。細部へのこだわりは期待以上でした。","test.two":"チームは期限通りに納品し、要望以上の成果を出してくれました。","test.three":"Solarisとの制作はスムーズでした。ビジョンをすぐに理解し、美しく形にしてくれました。","test.role2":"創業者 / StarPort","test.role3":"クリエイティブディレクター / LunaApp",
+"pricing.tag":"わかりやすい料金","pricing.title":"プランを選ぶ","pricing.desc":"追加料金なし。目的に合ったパッケージを選ぶか、カスタム見積もりをご相談ください。",
+"builder.title":"プロジェクト見積もり","builder.copy":"必要な内容を選ぶと、予算・期間・相談文を自動で作成します。","builder.complexity":"難易度","builder.standard":"標準","builder.advanced":"高度","builder.premium":"プレミアム","builder.timeline":"期間","builder.normal":"通常ペース","builder.rush":"急ぎの公開","builder.flex":"柔軟なスケジュール","builder.budget":"予算目安","builder.weeks":"制作期間目安","builder.use":"相談文に使う","builder.copyBtn":"概要をコピー","builder.reset":"リセット",
+"about.tag":"私たちについて","about.title":"品質にこだわる<br>クリエイティブスタジオ","about.desc":"Solarisは、挑戦する企業と一緒に、長く愛されるブランドと体験を作ります。","about.v1t":"ビジョン重視","about.v1":"長期的な目標を理解することから始めます。","about.v2t":"細部へのこだわり","about.v2":"ピクセル単位まで丁寧に仕上げます。","about.v3t":"公開までサポート","about.v3":"期限内に、公開できる状態まで仕上げます。",
+"contact.tag":"お問い合わせ","contact.title":"次のプロジェクトを<br>始めよう","contact.desc":"プロジェクトについて教えてください。24時間以内に返信します。","contact.place":"ロサンゼルス / CA","contact.time":"月〜金 10:00〜19:00 PST","contact.price":"料金を見る",
+"form.first":"名","form.firstPh":"お名前","form.last":"姓","form.lastPh":"姓","form.email":"メール","form.company":"会社名","form.companyPh":"会社名","form.service":"希望するサービス","form.brief":"相談内容","form.briefPh":"プロジェクトについて入力してください...","form.saved":"保存した相談内容","form.save":"相談内容を保存",
+"school.tag":"学校プロジェクト","school.title":"制作情報と<br>プロジェクト説明","school.desc":"このページは、授業で発表しやすいように、目的・使用技術・工夫した点をまとめています。","school.student":"学生","school.project":"作品名","school.theme":"テーマ","school.themeValue":"宇宙 / クリエイティブエージェンシー","school.goal":"目的","school.goalValue":"日英対応のモダンWebデザイン","school.tool1":"日英切替","school.tool2":"アニメーション","school.qr":"QRコード","school.qrNote":"このQRコードを読み取ると、GitHubのプロジェクトページを開けます。","school.points":"工夫した点","school.pointsText":"スクロール式ページ、日英切替、星のアニメーション、見積もり機能、プレゼンモードを実装しました。","footer.copy":"学校プロジェクト用の宇宙テーマWebデザイン","footer.tech":"HTML / CSS / JavaScript","modal.use":"参考に使う","modal.copy":"概要をコピー","msg.first":"名を入力してください。","msg.brief":"相談内容を入力してください。","msg.email":"正しいメールアドレスを入力してください。","msg.fix":"赤く表示された項目を修正してください。","msg.saved":"相談内容をこの端末に保存しました: ","msg.saved2":"。あとでメール送信やバックエンドに接続できます。","msg.empty":"見積もりを作成するには、サービスを1つ以上選んでください。","msg.scope":"内容","msg.complexity":"難易度","msg.timing":"スケジュール","msg.budget":"予算","msg.timeline":"期間","msg.weeks":"週間","msg.estimateScope":"見積もり内容","msg.reference":"参考プロジェクト","msg.tags":"タグ"
+},
+en:{
+"loader.sub":"Space-style creative website","nav.home":"Home","nav.work":"Work","nav.pricing":"Pricing","nav.about":"About","nav.contact":"Contact","nav.school":"School","nav.cta":"Start a Project",
+"home.badge":"Award-winning studio","home.desc":"Bold brands, digital experiences, and cosmic identities crafted for companies that refuse to be ordinary.","home.workBtn":"View Our Work","home.contactBtn":"Start a Project","home.trusted":"Trusted by",
+"stats.projects":"Projects","stats.exp":"Experience","stats.awards":"Awards","stats.sat":"Satisfaction",
+"work.tag":"Selected work","work.title":"Our Projects","work.desc":"A curated selection of brand identities, digital products, UI/UX, and motion work.","filter.all":"All","filter.branding":"Branding","filter.motion":"Motion",
+"test.tag":"Client love","test.title":"What They Say","test.one":"Solaris completely transformed our brand. The attention to detail was beyond what we expected.","test.two":"The team delivered on time and exceeded the brief.","test.three":"Working with Solaris was smooth. They understood our vision and brought it to life beautifully.","test.role2":"Founder / StarPort","test.role3":"Creative Director / LunaApp",
+"pricing.tag":"Transparent pricing","pricing.title":"Choose Your Plan","pricing.desc":"No hidden fees. Pick the package that fits your vision or contact us for a custom quote.",
+"builder.title":"Project Builder","builder.copy":"Choose the scope and Solaris will estimate budget, timeline, and a ready-to-send brief.","builder.complexity":"Complexity","builder.standard":"Standard","builder.advanced":"Advanced","builder.premium":"Premium","builder.timeline":"Timeline","builder.normal":"Normal pace","builder.rush":"Rush launch","builder.flex":"Flexible timing","builder.budget":"Estimated budget","builder.weeks":"Estimated timeline","builder.use":"Use In Brief","builder.copyBtn":"Copy Summary","builder.reset":"Reset",
+"about.tag":"Who we are","about.title":"A Studio Obsessed<br>with Craft","about.desc":"Solaris partners with bold companies to build brands and experiences that last.","about.v1t":"Vision-first","about.v1":"Every project starts with understanding long-term goals.","about.v2t":"Craft obsessed","about.v2":"We polish every detail down to the pixel.","about.v3t":"Launch ready","about.v3":"We deliver work that is ready to publish on time.",
+"contact.tag":"Get in touch","contact.title":"Start Your<br>Next Mission","contact.desc":"Tell us about your project and we will get back to you within 24 hours.","contact.place":"Los Angeles / CA","contact.time":"Mon-Fri, 10am-7pm PST","contact.price":"View Pricing",
+"form.first":"First name","form.firstPh":"Your name","form.last":"Last name","form.lastPh":"Last name","form.email":"Email","form.company":"Company","form.companyPh":"Your company","form.service":"Service needed","form.brief":"Project brief","form.briefPh":"Tell us about your project...","form.saved":"Recent saved briefs","form.save":"Save Brief",
+"school.tag":"School Project","school.title":"Project Info<br>and Explanation","school.desc":"This page summarizes the purpose, tools, and design choices for classroom presentation.","school.student":"Student","school.project":"Project","school.theme":"Theme","school.themeValue":"Space / Creative Agency","school.goal":"Goal","school.goalValue":"Modern bilingual web design","school.tool1":"Bilingual UI","school.tool2":"Animation","school.qr":"QR Code","school.qrNote":"Scan this QR code to open the project on GitHub.","school.points":"Key Points","school.pointsText":"Implemented scroll pages, Japanese/English switching, star animation, estimate builder, and presentation mode.","footer.copy":"Space-themed web design for a school project","footer.tech":"HTML / CSS / JavaScript","modal.use":"Use As Reference","modal.copy":"Copy Summary","msg.first":"First name is required.","msg.brief":"Project brief is required.","msg.email":"Enter a valid email address.","msg.fix":"Please fix the highlighted fields.","msg.saved":"Brief saved locally as ","msg.saved2":". You can connect this form to email or a backend later.","msg.empty":"Select at least one service to build an estimate.","msg.scope":"Scope","msg.complexity":"Complexity","msg.timing":"Timeline","msg.budget":"Budget","msg.timeline":"Timeline","msg.weeks":"weeks","msg.estimateScope":"Estimated scope","msg.reference":"Reference project","msg.tags":"Tags"
+}};
+let lang='ja',activeProjectName='',pi=0,ci=0,deleting=false,typeTimer=null,fxOn=true,currentPage='home',pageLock=false,touchStartY=0,presentationOn=false,presentationTimer=null;
+const pageOrder=['home','work','pricing','about','contact','school'];
+const phrases={ja:['限界を超える\nデザイン','ブランドを\n宇宙レベルへ','デジタル体験を\n創造する'],en:['We Design\nBeyond Limits','We Build\nCosmic Brands','We Create\nDigital Worlds']};
+const services={ja:['ブランディング・アイデンティティ','Webデザイン・開発','モーション・動画','UI/UXデザイン','フルパッケージ'],en:['Branding & Identity','Web Design & Dev','Motion & Video','UI/UX Design','Full Package']};
+const builderItems=[
+{id:'brand',price:2500,weeks:2,ja:'ブランド設計',en:'Brand identity'},
+{id:'web',price:4200,weeks:3,ja:'Webデザイン',en:'Website design'},
+{id:'dev',price:5200,weeks:4,ja:'開発',en:'Development'},
+{id:'motion',price:3000,weeks:2,ja:'モーショングラフィックス',en:'Motion graphics'},
+{id:'uiux',price:3800,weeks:3,ja:'UI/UXシステム',en:'UI/UX system'},
+{id:'launch',price:1600,weeks:1,ja:'公開サポート',en:'Launch support'}
+];
+const projects={
+'Nebula Co.':{cat:'branding',emoji:'✦',bg:'#ffcc440d',jaCat:'ブランディング',enCat:'Branding',jaDesc:'宇宙テック企業向けのブランドアイデンティティ制作。',enDesc:'Brand identity for a space-tech startup.',tags:['Brand Strategy','Logo','Typography'],meta:['6 weeks','$8,500','2024']},
+'StarPort':{cat:'web',emoji:'◈',bg:'#ff884408',jaCat:'Web',enCat:'Web',jaDesc:'プレミアムギア向けのECプラットフォーム。',enDesc:'E-commerce platform for premium gear.',tags:['UI/UX','Web Design','Shopify'],meta:['10 weeks','$12,000','2024']},
+'AstroFX':{cat:'motion',emoji:'⬡',bg:'#44ccff08',jaCat:'モーション',enCat:'Motion',jaDesc:'映画のようなタイトル演出とVFX制作。',enDesc:'Cinematic title sequences and VFX.',tags:['Motion','3D','VFX'],meta:['8 weeks','$15,000','2023']},
+'LunaApp':{cat:'uiux',emoji:'◉',bg:'#aa44ff08',jaCat:'UI/UX',enCat:'UI/UX',jaDesc:'モバイル優先のデザインシステムとアプリUI。',enDesc:'Mobile-first design system and app UI.',tags:['Design System','Figma','Research'],meta:['12 weeks','$18,000','2024']},
+'Vortex Labs':{cat:'branding',emoji:'✿',bg:'#44ff9908',jaCat:'ブランディング',enCat:'Branding',jaDesc:'AI研究ラボ向けのブランドデザイン。',enDesc:'Identity for an AI research lab.',tags:['Identity','Visual System','Print'],meta:['5 weeks','$7,000','2023']},
+'Orbit Studio':{cat:'web',emoji:'⬟',bg:'#ff448808',jaCat:'Web',enCat:'Web',jaDesc:'3Dインタラクションを使ったポートフォリオサイト。',enDesc:'Portfolio site with 3D interactions.',tags:['WebGL','Three.js','CMS'],meta:['14 weeks','$22,000','2024']}
+};
+const plans=[
+{tier:'Starter',jaTier:'スターター',amount:'$2,500',jaPeriod:'単発プロジェクト',enPeriod:'one-time project',features:['Brand identity','Logo + color palette','Brand guidelines PDF','2 revision rounds'],jaFeatures:['ブランド設計','ロゴ + カラーパレット','ブランドガイドラインPDF','修正2回まで'],btn:'Get Started',jaBtn:'始める'},
+{tier:'Studio',jaTier:'スタジオ',amount:'$7,500',jaPeriod:'フルプロジェクト',enPeriod:'full project',features:['Everything in Starter','Website design & dev','Motion graphics','UI/UX design system','Unlimited revisions'],jaFeatures:['スターター内容すべて','Webデザイン・開発','モーショングラフィックス','UI/UXデザインシステム','修正無制限'],btn:'Start Project',jaBtn:'プロジェクト開始',featured:true},
+{tier:'Enterprise',jaTier:'エンタープライズ',amount:'Custom',jaAmount:'カスタム',jaPeriod:'継続契約',enPeriod:'ongoing retainer',features:['Everything in Studio','Dedicated team','Monthly deliverables','Priority support','SLA guarantee'],jaFeatures:['スタジオ内容すべて','専属チーム','毎月の制作物','優先サポート','SLA保証'],btn:'Contact Us',jaBtn:'相談する'}
+];
+function tr(k){return i18n[lang][k]||k}
+function applyLang(next){
+ lang=next;document.documentElement.lang=lang;localStorage.setItem('solaris-lang',lang);document.getElementById('langBtn').textContent=lang==='ja'?'EN':'JA';
+ document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=tr(el.dataset.i18n));
+ document.querySelectorAll('[data-i18n-html]').forEach(el=>el.innerHTML=tr(el.dataset.i18nHtml));
+ document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>el.placeholder=tr(el.dataset.i18nPlaceholder));
+ document.title=lang==='ja'?'Solaris - クリエイティブエージェンシー':'Solaris - Creative Agency';
+ renderDynamic();restartTypewriter();updateEstimate();renderSavedBriefs();
+}
+function toggleLang(){applyLang(lang==='ja'?'en':'ja')}
+function renderDynamic(){
+ const thumbHtml=Object.entries(projects).slice(0,4).map(([name,p])=>{
+  return '<div class="work-thumb" role="button" tabindex="0" onclick="go(&quot;work&quot;)"><div class="work-thumb-img" style="background:'+p.bg+'">'+p.emoji+'</div><div class="work-cat">'+(lang==='ja'?p.jaCat:p.enCat)+'</div><div class="work-name">'+name+'</div></div>';
+ }).join('');
+ document.getElementById('homeThumbs').innerHTML=thumbHtml;
+ const workHtml=Object.entries(projects).map(([name,p])=>{
+  return '<div class="wcard reveal" data-cat="'+p.cat+'" role="button" tabindex="0" onclick="openModal(&quot;'+name+'&quot;)"><div class="wcard-img" style="background:'+p.bg+'">'+p.emoji+'</div><div class="wcard-body"><div class="wcard-cat">'+(lang==='ja'?p.jaCat:p.enCat)+'</div><div class="wcard-title">'+name+'</div><div class="wcard-desc">'+(lang==='ja'?p.jaDesc:p.enDesc)+'</div></div></div>';
+ }).join('');
+ document.getElementById('workGrid').innerHTML=workHtml;
+ document.getElementById('priceGrid').innerHTML=plans.map(p=>'<div class="price-card reveal '+(p.featured?'featured':'')+'">'+(p.featured?'<div class="popular-badge">'+(lang==='ja'?'人気':'Most Popular')+'</div>':'')+'<div class="price-tier">'+(lang==='ja'?p.jaTier:p.tier)+'</div><div class="price-amount">'+(lang==='ja'&&p.jaAmount?p.jaAmount:p.amount)+'</div><div class="price-period">'+(lang==='ja'?p.jaPeriod:p.enPeriod)+'</div><div class="price-features">'+(lang==='ja'?p.jaFeatures:p.features).map(f=>'<div class="price-feat"><i class="ti ti-check"></i>'+f+'</div>').join('')+'</div><button class="btn-primary price-btn" onclick="go(&quot;contact&quot;)">'+(lang==='ja'?p.jaBtn:p.btn)+'</button></div>').join('');
+ document.getElementById('builderOptions').innerHTML=builderItems.map((it,i)=>'<label class="check-pill"><input type="checkbox" name="scope" value="'+it.id+'" data-price="'+it.price+'" data-weeks="'+it.weeks+'" '+(i<2?'checked':'')+'>'+it[lang]+'</label>').join('');
+ document.querySelectorAll('#builderOptions input,#complexity,#speed').forEach(el=>el.addEventListener('change',updateEstimate));
+ document.getElementById('service').innerHTML=services[lang].map(s=>'<option>'+s+'</option>').join('');
+ document.getElementById('teamCards').innerHTML='<div class="team-card"><div class="team-avatar" style="background:#ffcc4420;color:#cc9922">JL</div><div><div class="team-name">James Lee</div><div class="team-role">'+(lang==='ja'?'創業者・クリエイティブディレクター':'Founder & Creative Director')+'</div></div></div><div class="team-card"><div class="team-avatar" style="background:#aa448820;color:#cc6699">SP</div><div><div class="team-name">Sara Park</div><div class="team-role">'+(lang==='ja'?'リードデザイナー':'Lead Designer')+'</div></div></div><div class="team-card"><div class="team-avatar" style="background:#44aaff20;color:#44aaff">MK</div><div><div class="team-name">Marc Kim</div><div class="team-role">'+(lang==='ja'?'テックリード':'Tech Lead')+'</div></div></div>';
+}
+function restartTypewriter(){clearTimeout(typeTimer);pi=0;ci=0;deleting=false;typewrite()}
+function typewrite(){const el=document.getElementById('typewriter-title');const phrase=phrases[lang][pi];if(!deleting){el.innerHTML=phrase.substring(0,ci+1).replace('\\n','<br>')+'<span class="typewriter"> </span>';ci++;if(ci===phrase.length){deleting=true;typeTimer=setTimeout(typewrite,1700);return}}else{el.innerHTML=phrase.substring(0,ci-1).replace('\\n','<br>')+'<span class="typewriter"> </span>';ci--;if(ci===0){deleting=false;pi=(pi+1)%phrases[lang].length;typeTimer=setTimeout(typewrite,400);return}}typeTimer=setTimeout(typewrite,deleting?38:70)}
+function go(name){currentPage=name;document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on','visible'));document.querySelectorAll('.nav-links button').forEach(a=>a.classList.remove('on'));document.querySelectorAll('#pageDots button').forEach(b=>b.classList.toggle('on',b.dataset.page===name));const pg=document.getElementById('p-'+name);const nl=document.getElementById('n-'+name);if(pg){pg.classList.add('on');setTimeout(()=>{pg.classList.add('visible');triggerReveal(pg)},10)}if(nl)nl.classList.add('on');closeMenu();history.replaceState(null,'','#'+name);window.scrollTo({top:0,behavior:'smooth'});updateScrollStyle();updatePresentationStatus()}
+function triggerReveal(container){container.querySelectorAll('.reveal').forEach((el,i)=>setTimeout(()=>el.classList.add('visible'),i*50))}
+function buildPageDots(){document.getElementById('pageDots').innerHTML=pageOrder.map(p=>'<button type="button" data-page="'+p+'" onclick="go(&quot;'+p+'&quot;)">'+p+'</button>').join('')}
+function stepPage(dir){const idx=pageOrder.indexOf(currentPage);const next=pageOrder[Math.max(0,Math.min(pageOrder.length-1,idx+dir))];if(next&&next!==currentPage)go(next)}
+function handlePageWheel(e){if(document.getElementById('modalOverlay').classList.contains('open'))return;if(Math.abs(e.deltaY)<35)return;e.preventDefault();if(pageLock)return;pageLock=true;stepPage(e.deltaY>0?1:-1);setTimeout(()=>pageLock=false,850)}
+function handlePageKeys(e){if(e.key.toLowerCase()==='p'){e.preventDefault();togglePresentation();return}if(['ArrowDown','PageDown'].includes(e.key)){e.preventDefault();stepPage(1)}if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault();stepPage(-1)}}
+function updatePresentationStatus(){const idx=pageOrder.indexOf(currentPage)+1;document.getElementById('presentationText').textContent=(lang==='ja'?'プレゼン':'Presentation')+' '+idx+' / '+pageOrder.length}
+function startPresentation(){presentationOn=true;document.getElementById('presentBtn').classList.add('on');document.getElementById('presentBtn').setAttribute('aria-pressed','true');document.getElementById('presentBtn').textContent='STOP';document.getElementById('presentationStatus').classList.add('show');updatePresentationStatus();clearInterval(presentationTimer);presentationTimer=setInterval(()=>{const idx=pageOrder.indexOf(currentPage);go(pageOrder[(idx+1)%pageOrder.length])},5200)}
+function stopPresentation(){presentationOn=false;clearInterval(presentationTimer);document.getElementById('presentBtn').classList.remove('on');document.getElementById('presentBtn').setAttribute('aria-pressed','false');document.getElementById('presentBtn').textContent='PLAY';document.getElementById('presentationStatus').classList.remove('show')}
+function togglePresentation(){presentationOn?stopPresentation():startPresentation()}
+function filterWork(btn,cat){document.querySelectorAll('.ftab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');document.querySelectorAll('.wcard').forEach(card=>card.classList.toggle('hide',cat!=='all'&&card.dataset.cat!==cat))}
+function toggleMenu(){const menu=document.getElementById('mobileMenu');const ham=document.getElementById('ham');const open=menu.classList.toggle('open');ham.classList.toggle('open',open);ham.setAttribute('aria-expanded',open?'true':'false')}
+function closeMenu(){document.getElementById('mobileMenu').classList.remove('open');document.getElementById('ham').classList.remove('open');document.getElementById('ham').setAttribute('aria-expanded','false')}
+function setTheme(theme){document.documentElement.dataset.theme=theme;document.getElementById('themeBtn').innerHTML=theme==='dark'?'<i class="ti ti-sun"></i>':'<i class="ti ti-moon"></i>';localStorage.setItem('solaris-theme',theme)}
+function toggleTheme(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')}
+function getEstimate(){const chosen=[...document.querySelectorAll('input[name="scope"]:checked')];const complexity=parseFloat(document.getElementById('complexity').value);const speed=parseFloat(document.getElementById('speed').value);const base=chosen.reduce((sum,input)=>sum+Number(input.dataset.price),0);const weeks=chosen.reduce((sum,input)=>sum+Number(input.dataset.weeks),0);const budget=Math.round(base*complexity*speed/100)*100;const timeline=Math.max(1,Math.ceil(weeks/(speed>1?1.25:1)));const serviceNames=chosen.map(input=>builderItems.find(i=>i.id===input.value)[lang]);return{budget,timeline,services:serviceNames,complexity:document.getElementById('complexity').selectedOptions[0].textContent,timing:document.getElementById('speed').selectedOptions[0].textContent}}
+function updateEstimate(){const e=getEstimate();document.getElementById('estimateBudget').textContent='$'+e.budget.toLocaleString();document.getElementById('estimateWeeks').textContent=e.timeline+' '+tr('msg.weeks');document.getElementById('estimateSummary').textContent=e.services.length?tr('msg.scope')+': '+e.services.join(', ')+'\\n'+tr('msg.complexity')+': '+e.complexity+'\\n'+tr('msg.timing')+': '+e.timing:tr('msg.empty')}
+function sendEstimateToBrief(){const e=getEstimate();const brief=document.getElementById('brief');brief.value=(brief.value.trim()?brief.value.trim()+'\\n\\n':'')+tr('msg.estimateScope')+': '+e.services.join(', ')+'. '+tr('msg.budget')+': $'+e.budget.toLocaleString()+'. '+tr('msg.timeline')+': '+e.timeline+' '+tr('msg.weeks')+'.';saveDraft();go('contact');brief.focus()}
+function copyText(text){if(navigator.clipboard)navigator.clipboard.writeText(text).catch(()=>{})}
+function copyEstimate(){copyText(document.getElementById('estimateSummary').textContent+'\\n'+tr('msg.budget')+': '+document.getElementById('estimateBudget').textContent)}
+function resetEstimate(){renderDynamic();updateEstimate()}
+function setFieldError(input,message){const field=input.closest('.field');const error=field.querySelector('.field-error');field.classList.toggle('error',!!message);if(error)error.textContent=message||''}
+function handleContactSubmit(e){e.preventDefault();const form=e.currentTarget,note=document.getElementById('formNote'),first=form.elements.firstName,email=form.elements.email,brief=form.elements.brief;let ok=true;[[first,tr('msg.first')],[brief,tr('msg.brief')]].forEach(([input,msg])=>{const missing=!input.value.trim();setFieldError(input,missing?msg:'');if(missing)ok=false});const badEmail=!email.value.trim()||!email.checkValidity();setFieldError(email,badEmail?tr('msg.email'):'');if(badEmail)ok=false;note.className='form-note show'+(ok?'':' error');if(ok){const saved={id:'SOL-'+Date.now().toString().slice(-6),name:(first.value+' '+form.elements.lastName.value).trim(),email:email.value.trim(),service:form.elements.service.value,created:new Date().toLocaleString()};const briefs=JSON.parse(localStorage.getItem('solaris-briefs')||'[]');briefs.unshift(saved);localStorage.setItem('solaris-briefs',JSON.stringify(briefs.slice(0,3)));note.textContent=tr('msg.saved')+saved.id+tr('msg.saved2');form.reset();clearDraft();renderSavedBriefs()}else note.textContent=tr('msg.fix')}
+function saveDraft(){const form=document.getElementById('contactForm');const data={};['firstName','lastName','email','company','service','brief'].forEach(n=>data[n]=form.elements[n].value);localStorage.setItem('solaris-contact-draft',JSON.stringify(data))}
+function loadDraft(){const data=JSON.parse(localStorage.getItem('solaris-contact-draft')||'{}');const form=document.getElementById('contactForm');Object.keys(data).forEach(n=>{if(form.elements[n])form.elements[n].value=data[n]})}
+function clearDraft(){localStorage.removeItem('solaris-contact-draft')}
+function renderSavedBriefs(){const wrap=document.getElementById('savedBriefs'),list=document.getElementById('savedBriefList');const briefs=JSON.parse(localStorage.getItem('solaris-briefs')||'[]');wrap.classList.toggle('show',briefs.length>0);list.innerHTML=briefs.map(b=>'<div class="saved-item"><strong>'+b.id+'</strong> - '+b.service+'<br>'+b.name+' / '+b.email+'<br>'+b.created+'</div>').join('')}
+function openModal(name){const p=projects[name];if(!p)return;activeProjectName=name;document.getElementById('modalImg').style.background=p.bg;document.getElementById('modalImg').innerHTML='<span style="font-size:64px">'+p.emoji+'</span>';document.getElementById('modalCat').textContent=lang==='ja'?p.jaCat:p.enCat;document.getElementById('modalTitle').textContent=name;document.getElementById('modalDesc').textContent=lang==='ja'?p.jaDesc:p.enDesc;document.getElementById('modalTags').innerHTML=p.tags.map(t=>'<span class="modal-tag">'+t+'</span>').join('');document.getElementById('modalMeta').innerHTML=p.meta.map((m,i)=>'<div class="modal-meta-item"><div class="modal-meta-val">'+m+'</div><div class="modal-meta-lbl">'+['Timeline','Budget','Year'][i]+'</div></div>').join('');document.getElementById('modalOverlay').classList.add('open');document.body.style.overflow='hidden'}
+function useProjectAsReference(){const p=projects[activeProjectName];if(!p)return;const brief=document.getElementById('brief');brief.value=(brief.value.trim()?brief.value.trim()+'\\n\\n':'')+tr('msg.reference')+': '+activeProjectName+' - '+(lang==='ja'?p.jaDesc:p.enDesc);saveDraft();closeModalBtn();go('contact');brief.focus()}
+function copyModalSummary(){const p=projects[activeProjectName];if(p)copyText(activeProjectName+'\\n'+(lang==='ja'?p.jaDesc:p.enDesc)+'\\n'+tr('msg.tags')+': '+p.tags.join(', '))}
+function closeModal(e){if(e.target===document.getElementById('modalOverlay'))closeModalBtn()}
+function closeModalBtn(){document.getElementById('modalOverlay').classList.remove('open');document.body.style.overflow=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModalBtn()});
+function updateScrollStyle(){
+ const max=document.documentElement.scrollHeight-innerHeight;
+ const progress=max>0?scrollY/max:0;
+ document.getElementById('scrollProgress').style.width=(progress*100)+'%';
+ document.getElementById('btt').classList.toggle('show',scrollY>300);
+ document.getElementById('scrollHint').classList.toggle('hide',scrollY>80);
+ document.querySelectorAll('.scroll-lift').forEach((el,i)=>el.style.setProperty('--lift',(-progress*(10+i*2))+'px'));
+}
+window.addEventListener('scroll',updateScrollStyle,{passive:true});
+const cv=document.getElementById('sc'),cx=cv.getContext('2d');let W=0,H=0,mx=0,my=0,t=0,stars=[],meteors=[],dust=[];
+function resizeSky(){const dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';cx.setTransform(dpr,0,0,dpr,0,0);stars=Array.from({length:Math.min(420,Math.floor(W*H/3200))},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.45+.15,ph:Math.random()*Math.PI*2,sp:Math.random()*.025+.006,b:Math.random()*.65+.12,depth:Math.random()*4+.5,hue:Math.random()>.82?'180,230,255':'255,210,120'}));dust=Array.from({length:36},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.6,vx:Math.random()*.18+.04,vy:Math.random()*.12+.02,a:Math.random()*.18+.05}))}
+function spawnMeteor(force=false){if(!fxOn&&!force)return;const fast=Math.random()>.68;meteors.push({x:Math.random()*W*.85-120,y:Math.random()*H*.28-80,vx:(fast?15:9)+Math.random()*8,vy:(fast?7:4)+Math.random()*5,len:(fast?180:110)+Math.random()*160,life:1,decay:(fast?.018:.012)+Math.random()*.012,width:(fast?2.2:1.3)+Math.random()*1.3,hue:Math.random()>.45?'255,220,150':'170,220,255'})}
+function drawSky(){cx.clearRect(0,0,W,H);const g=cx.createLinearGradient(0,0,W,H);g.addColorStop(0,'rgba(255,204,68,.025)');g.addColorStop(.52,'rgba(68,170,255,.018)');g.addColorStop(1,'rgba(255,68,136,.02)');cx.fillStyle=g;cx.fillRect(0,0,W,H);dust.forEach(d=>{d.x=(d.x+d.vx)%W;d.y=(d.y+d.vy)%H;cx.beginPath();cx.arc(d.x+mx*8,d.y+my*6,d.r,0,Math.PI*2);cx.fillStyle='rgba(255,204,120,'+d.a+')';cx.fill()});stars.forEach(s=>{const px=s.x+mx*s.depth*9,py=s.y+my*s.depth*7,a=s.b*(.45+.55*Math.sin(t*s.sp+s.ph));cx.beginPath();cx.arc(px,py,s.r,0,Math.PI*2);cx.fillStyle='rgba('+s.hue+','+a+')';cx.fill()});if(fxOn&&Math.random()<.038)spawnMeteor();meteors=meteors.filter(m=>m.life>0&&m.x<W+m.len&&m.y<H+80);meteors.forEach(m=>{const tx=m.x-m.len,ty=m.y-m.len*(m.vy/m.vx),trail=cx.createLinearGradient(m.x,m.y,tx,ty);trail.addColorStop(0,'rgba('+m.hue+','+(m.life*.95)+')');trail.addColorStop(1,'rgba('+m.hue+',0)');cx.strokeStyle=trail;cx.lineWidth=m.width;cx.lineCap='round';cx.beginPath();cx.moveTo(m.x,m.y);cx.lineTo(tx,ty);cx.stroke();cx.beginPath();cx.arc(m.x,m.y,m.width*1.4,0,Math.PI*2);cx.fillStyle='rgba(255,245,210,'+m.life+')';cx.fill();m.x+=m.vx;m.y+=m.vy;m.life-=m.decay});t++;requestAnimationFrame(drawSky)}
+function toggleFx(){fxOn=!fxOn;document.documentElement.classList.toggle('fx-paused',!fxOn);const btn=document.getElementById('fxBtn');btn.classList.toggle('on',fxOn);btn.setAttribute('aria-pressed',fxOn?'true':'false');btn.textContent=fxOn?'FX':'FX OFF';if(fxOn){spawnMeteor(true);spawnMeteor(true)}}
+addEventListener('resize',resizeSky);addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+(function init(){setTimeout(()=>document.getElementById('loader').classList.add('done'),900);setTheme(localStorage.getItem('solaris-theme')||'dark');applyLang(localStorage.getItem('solaris-lang')||'ja');buildPageDots();addEventListener('wheel',handlePageWheel,{passive:false});addEventListener('keydown',handlePageKeys);addEventListener('touchstart',e=>touchStartY=e.touches[0].clientY,{passive:true});addEventListener('touchend',e=>{const dy=touchStartY-e.changedTouches[0].clientY;if(Math.abs(dy)>55)stepPage(dy>0?1:-1)},{passive:true});document.querySelectorAll('.home-right,.builder,.about-right').forEach(el=>el.classList.add('scroll-lift'));updateScrollStyle();document.getElementById('contactForm').addEventListener('submit',handleContactSubmit);document.getElementById('contactForm').addEventListener('input',saveDraft);document.getElementById('contactForm').addEventListener('change',saveDraft);loadDraft();resizeSky();drawSky();setTimeout(()=>{spawnMeteor(true);spawnMeteor(true)},600);const start=(location.hash||'#home').replace('#','');setTimeout(()=>document.getElementById('p-'+start)?go(start):go('home'),100)})();
+</script>
+</body>
+</html>
